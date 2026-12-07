@@ -34,6 +34,7 @@ type BuildInfo struct {
 type Links struct {
 	Repo    string
 	Grafana string
+	SiteURL string // public base URL (canonical, sitemap, share tags); no trailing slash
 }
 
 // Server wires the checker and metrics to HTTP handlers.
@@ -49,6 +50,9 @@ type Server struct {
 
 // NewServer creates the HTTP server state.
 func NewServer(c *checker.Checker, m *Metrics, b BuildInfo, started time.Time, pod string, l Links, interval time.Duration) *Server {
+	if l.SiteURL == "" {
+		l.SiteURL = DefaultSiteURL
+	}
 	return &Server{checker: c, metrics: m, build: b, started: started, podName: pod, links: l, interval: interval}
 }
 
@@ -77,6 +81,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{$}", s.handlePage)
 	mux.HandleFunc("GET /api/status", s.handleStatus)
 	mux.HandleFunc("GET /version", s.handleVersion)
+	mux.HandleFunc("GET /robots.txt", s.handleRobots)
+	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
+	mux.HandleFunc("GET /llms.txt", s.handleLLMs)
+	mux.HandleFunc("GET /og.png", handleOG)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("ok\n"))
 	})
@@ -91,7 +99,7 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		s.metrics.Write(w, s.checker.Snapshot(0))
 	})
-	return s.instrument(securityHeaders(mux))
+	return s.instrument(s.httpsRedirect(securityHeaders(mux)))
 }
 
 func securityHeaders(next http.Handler) http.Handler {
@@ -113,7 +121,8 @@ type recorder struct {
 func (r *recorder) WriteHeader(c int) { r.code = c; r.ResponseWriter.WriteHeader(c) }
 
 // knownRoutes keeps the metrics label set bounded (no per-URL cardinality blowup).
-var knownRoutes = map[string]bool{"/": true, "/api/status": true, "/version": true, "/healthz": true, "/readyz": true, "/metrics": true}
+var knownRoutes = map[string]bool{"/": true, "/api/status": true, "/version": true, "/healthz": true, "/readyz": true, "/metrics": true,
+	"/robots.txt": true, "/sitemap.xml": true, "/llms.txt": true, "/og.png": true}
 
 func (s *Server) instrument(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -151,9 +160,10 @@ func (s *Server) handlePage(w http.ResponseWriter, _ *http.Request) {
 	data := struct {
 		statusResponse
 		Links           Links
+		SiteURL         string
 		IntervalSeconds int
 		Now             time.Time
-	}{s.status(), s.links, int(s.interval.Seconds()), time.Now()}
+	}{s.status(), s.links, s.links.SiteURL, int(s.interval.Seconds()), time.Now()}
 	if err := pageTmpl.Execute(w, data); err != nil {
 		http.Error(w, "render error", http.StatusInternalServerError)
 	}

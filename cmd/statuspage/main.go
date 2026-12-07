@@ -60,7 +60,7 @@ func main() {
 	metrics := web.NewMetrics(build, started)
 	chk := checker.New(targets, 10*time.Second, history, metrics.ObserveCheck)
 	srv := web.NewServer(chk, metrics, build, started, env("POD_NAME", ""),
-		web.Links{Repo: env("REPO_URL", "https://github.com/123yogin/devops-showcase"), Grafana: env("GRAFANA_URL", "")},
+		web.Links{Repo: env("REPO_URL", "https://github.com/123yogin/devops-showcase"), Grafana: env("GRAFANA_URL", ""), SiteURL: env("SITE_URL", web.DefaultSiteURL)},
 		interval)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

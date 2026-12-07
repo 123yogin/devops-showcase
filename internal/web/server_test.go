@@ -96,3 +96,58 @@ func TestMetrics(t *testing.T) {
 		}
 	}
 }
+
+func TestSEOEndpoints(t *testing.T) {
+	ts, c := newTestServer(t)
+	c.RunOnce(context.Background())
+
+	_, _, page := get(t, ts.URL+"/")
+	for _, want := range []string{
+		`<link rel="canonical" href="https://showcase.dailybudget.dpdns.org/">`,
+		`<meta name="description"`,
+		`og:image" content="https://showcase.dailybudget.dpdns.org/og.png"`,
+		`application/ld+json`,
+		`Yogin Parmar`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page missing %q", want)
+		}
+	}
+	// The JSON-LD block must stay valid JSON after template escaping.
+	start := strings.Index(page, `<script type="application/ld+json">`)
+	end := strings.Index(page[start:], "</script>")
+	var ld map[string]any
+	if err := json.Unmarshal([]byte(page[start+len(`<script type="application/ld+json">`):start+end]), &ld); err != nil {
+		t.Fatalf("JSON-LD invalid: %v", err)
+	}
+
+	for path, want := range map[string]string{
+		"/robots.txt":  "Sitemap: https://showcase.dailybudget.dpdns.org/sitemap.xml",
+		"/sitemap.xml": "<lastmod>2026-01-01</lastmod>",
+		"/llms.txt":    "# DevOps Showcase",
+	} {
+		code, _, body := get(t, ts.URL+path)
+		if code != 200 || !strings.Contains(body, want) {
+			t.Errorf("%s: code=%d, missing %q", path, code, want)
+		}
+	}
+	if code, h, _ := get(t, ts.URL+"/og.png"); code != 200 || h.Get("Content-Type") != "image/png" {
+		t.Errorf("og.png: code=%d type=%s", code, h.Get("Content-Type"))
+	}
+}
+
+func TestHTTPSRedirect(t *testing.T) {
+	ts, _ := newTestServer(t)
+	req, _ := http.NewRequest(http.MethodGet, ts.URL+"/?x=1", nil) //nolint:noctx // test
+	req.Header.Set("X-Forwarded-Proto", "http")
+	req.Host = "showcase.example"
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != 301 || resp.Header.Get("Location") != "https://showcase.dailybudget.dpdns.org/" {
+		t.Fatalf("redirect: %d %s", resp.StatusCode, resp.Header.Get("Location"))
+	}
+}
