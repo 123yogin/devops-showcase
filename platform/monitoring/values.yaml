@@ -102,6 +102,7 @@ grafana:
     auth:
       disable_login_form: true      # nobody can log in through the website
       disable_signout_menu: true
+      disable_login: true           # also hides the "Sign in" link
     auth.basic:
       enabled: false                # no username/password API access either
     auth.anonymous:
@@ -109,6 +110,8 @@ grafana:
       org_name: Main Org.
       org_role: Viewer              # view only: cannot edit, save, or manage anything
       hide_version: true
+    unified_alerting:
+      enabled: false                # no alerting UI for visitors (no Alertmanager here)
     users:
       allow_sign_up: false
       allow_org_create: false

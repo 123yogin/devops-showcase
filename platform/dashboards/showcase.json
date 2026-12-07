@@ -44,7 +44,7 @@
     },
     {
       "id": 2,
-      "title": "Sites up right now",
+      "title": "Sites up",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -64,7 +64,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(showcase_target_up) / count(showcase_target_up)",
+          "expr": "sum(max by (target) (showcase_target_up)) / count(max by (target) (showcase_target_up))",
           "instant": true
         }
       ],
@@ -187,7 +187,7 @@
     },
     {
       "id": 5,
-      "title": "GitOps sync (Argo CD)",
+      "title": "Argo CD sync",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -249,9 +249,9 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "showcase_target_uptime_ratio",
+          "expr": "label_replace(max by (target) (showcase_target_uptime_ratio), \"site\", \"$1\", \"target\", \"https?://(.*)\")",
           "instant": true,
-          "legendFormat": "{{target}}"
+          "legendFormat": "{{site}}"
         }
       ],
       "fieldConfig": {
@@ -275,12 +275,16 @@
                 "value": 0.99
               }
             ]
-          }
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2
         },
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
@@ -311,8 +315,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "showcase_target_up",
-          "legendFormat": "{{target}}"
+          "expr": "label_replace(max by (target) (showcase_target_up), \"site\", \"$1\", \"target\", \"https?://(.*)\")",
+          "legendFormat": "{{site}}"
         }
       ],
       "fieldConfig": {
@@ -375,8 +379,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "showcase_target_latency_seconds",
-          "legendFormat": "{{target}}"
+          "expr": "label_replace(max by (target) (showcase_target_latency_seconds), \"site\", \"$1\", \"target\", \"https?://(.*)\")",
+          "legendFormat": "{{site}}"
         }
       ],
       "fieldConfig": {
