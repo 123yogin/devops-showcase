@@ -1,0 +1,27 @@
+# Default-deny, then allow only what the app needs:
+#  - inbound HTTP on 8080 (tunnel + Prometheus scrape)
+#  - outbound DNS and HTTP/HTTPS (to run its checks)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: statuspage
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: statuspage
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports:
+        - port: 8080
+          protocol: TCP
+  egress:
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - ports:
+        - port: 443
+          protocol: TCP
+        - port: 80
+          protocol: TCP

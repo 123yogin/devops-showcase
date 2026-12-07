@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="{{.IntervalSeconds}}">
+<title>Status · DevOps Showcase</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14171c;--muted:#5d6672;--line:#e3e6ea;--ok:#127a3f;--okbg:#e3f5ea;--bad:#b42318;--badbg:#fde7e5;--accent:#2952cc}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--ink:#e9edf2;--muted:#9aa4b1;--line:#262c35;--ok:#4ad08a;--okbg:#123222;--bad:#ff7a6e;--badbg:#3a1714;--accent:#8aa8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+.banner{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:10px;font-weight:600;margin-bottom:20px}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.bad{background:var(--badbg);color:var(--bad)}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:14px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.url{font-weight:600;word-break:break-all}
+.meta{color:var(--muted);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;align-self:start}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.bars{display:flex;gap:2px;grid-column:1/-1;height:18px}
+.bars i{flex:1;max-width:14px;border-radius:2px;background:var(--ok);opacity:.85}
+.bars i.f{background:var(--bad)}
+.foot{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all}
+a{color:var(--accent)}
+.links{margin-top:20px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Service status</h1>
+<p class="sub">Live checks of a few public sites, every {{.IntervalSeconds}} seconds, from a Kubernetes cluster deployed by GitOps.</p>
+{{if .AllUp}}<div class="banner ok"><span class="dot"></span>All systems operational</div>{{else}}<div class="banner bad"><span class="dot"></span>Some checks are failing</div>{{end}}
+<div class="card">
+{{range .Targets}}
+<div class="row">
+  <div>
+    <div class="url">{{.URL}}</div>
+    <div class="meta">{{if .Checks}}HTTP {{.StatusCode}} · {{.LatencyMS}} ms · uptime {{pct .UptimeRatio}} over {{.Checks}} checks · last {{ts .CheckedAt}}{{else}}waiting for first check{{end}}{{if .Error}} · {{.Error}}{{end}}</div>
+  </div>
+  {{if .Up}}<span class="pill ok">UP</span>{{else}}<span class="pill bad">DOWN</span>{{end}}
+  <div class="bars" aria-label="recent checks">{{range .Recent}}<i{{if not .}} class="f"{{end}}></i>{{end}}</div>
+</div>
+{{end}}
+</div>
+<div class="foot">
+  <div class="kv"><div class="k">Version</div><div class="v" id="version">{{.Build.Version}}</div></div>
+  <div class="kv"><div class="k">Commit</div><div class="v">{{.Build.Commit}}</div></div>
+  <div class="kv"><div class="k">Built</div><div class="v">{{.Build.BuildTime}}</div></div>
+  <div class="kv"><div class="k">Deployed</div><div class="v" id="deployed">{{ts .DeployedAt}}</div></div>
+</div>
+<p class="links">Source and pipeline: <a href="{{.Links.Repo}}">{{.Links.Repo}}</a>{{if .Links.Grafana}} · Live metrics: <a href="{{.Links.Grafana}}">Grafana dashboard</a>{{end}} · <a href="/api/status">JSON</a> · <a href="/version">version</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Fixed internal IP for Grafana so the host's Cloudflare Tunnel can reach it.
+# ClusterIP only: no port is opened on the VM's network interfaces.
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-public
+spec:
+  type: ClusterIP
+  clusterIP: 10.43.200.20
+  selector:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/instance: kps
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

@@ -1,0 +1,6 @@
+# Added to /etc/iptables/rules.v4 just before the default REJECT rules of the
+# Oracle Cloud Ubuntu image, so pods can reach the node and the internet.
+# Nothing here opens a port to the outside world.
+-A INPUT -s 10.42.0.0/16 -m comment --comment "k3s pods to node" -j ACCEPT
+-A FORWARD -d 10.42.0.0/16 -m comment --comment "k3s pod traffic in" -j ACCEPT
+-A FORWARD -s 10.42.0.0/16 -m comment --comment "k3s pod traffic out" -j ACCEPT

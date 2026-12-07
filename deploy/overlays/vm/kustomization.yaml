@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The single-node k3s cluster on the Oracle Cloud ARM VM.
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: Deployment
+      name: statuspage
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: GRAFANA_URL
+          value: https://grafana-showcase.dailybudget.dpdns.org
+images:
+  # CI rewrites this tag on every merge to main (GitOps: Git is the source of truth).
+  - name: ghcr.io/123yogin/devops-showcase
+    newTag: bootstrap

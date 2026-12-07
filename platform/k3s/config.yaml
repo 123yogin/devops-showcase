@@ -1,0 +1,12 @@
+# /etc/rancher/k3s/config.yaml
+# Single-node k3s sharing a VM with other workloads.
+disable:
+  - traefik      # no ingress controller needed: traffic arrives via Cloudflare Tunnel
+  - servicelb    # no LoadBalancer: nothing listens on public ports
+write-kubeconfig-mode: "0600"   # kubeconfig readable by root only
+secrets-encryption: true        # encrypt Secrets at rest in the datastore
+kubelet-arg:
+  # Hard ceiling for ALL pods together: kubelet sets the pods cgroup memory
+  # limit to (node memory - reserved). 23 GiB node - 20 GiB reserved = ~3 GiB.
+  - "system-reserved=cpu=3,memory=20Gi"
+  - "enforce-node-allocatable=pods"

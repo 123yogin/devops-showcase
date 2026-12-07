@@ -1,0 +1,36 @@
+# Least privilege for GitOps: each project may only pull from known sources
+# and only deploy into its own namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  description: Application workloads (namespace-scoped only)
+  sourceRepos:
+    - https://github.com/123yogin/devops-showcase.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: showcase
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Cluster add-ons (monitoring)
+  sourceRepos:
+    - https://github.com/123yogin/devops-showcase.git
+    - https://prometheus-community.github.io/helm-charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: monitoring
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

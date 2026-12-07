@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: statuspage
+  labels:
+    app.kubernetes.io/name: statuspage
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0 # new pod must be Ready before the old one goes: zero-downtime deploys
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: statuspage
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: statuspage
+    spec:
+      automountServiceAccountToken: false # the app never talks to the Kubernetes API
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: statuspage
+          image: ghcr.io/123yogin/devops-showcase:latest # tag pinned by the overlay, bumped by CI
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: CHECK_INTERVAL
+              value: 30s
+            - name: TARGETS
+              value: https://yoginparmar.gumroad.com,https://dailybudget.dpdns.org,https://github.com
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

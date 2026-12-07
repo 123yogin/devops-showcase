@@ -1,0 +1,7 @@
+.git
+.github
+deploy
+argocd
+platform
+docs
+*.md

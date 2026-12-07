@@ -1,0 +1,130 @@
+# kube-prometheus-stack, trimmed for a small single-node cluster.
+# Goal: app + pod metrics and ONE public read-only Grafana dashboard,
+# inside a hard memory budget. Everything not needed is switched off.
+fullnameOverride: kps
+
+crds:
+  enabled: true
+
+defaultRules:
+  create: false        # no alerting rules: there is no Alertmanager here
+alertmanager:
+  enabled: false
+
+# k3s runs these inside one binary; scraping them separately is noise.
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+coreDns: {enabled: false}
+kubeApiServer: {enabled: false}
+
+kubelet:
+  enabled: true        # cAdvisor: per-pod CPU and memory
+
+nodeExporter:
+  enabled: true
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 10m, memory: 24Mi}
+    limits: {cpu: 100m, memory: 48Mi}
+
+kube-state-metrics:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {cpu: 100m, memory: 96Mi}
+
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false     # avoids cert-generation jobs; manifests are validated in CI instead
+  tls:
+    enabled: false
+  resources:
+    requests: {cpu: 10m, memory: 48Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    retention: 7d
+    retentionSize: 1500MB
+    # Pick up every ServiceMonitor/PodMonitor in the cluster (the app ships its own).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 50m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 768Mi}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 2Gi
+
+grafana:
+  defaultDashboardsEnabled: false   # only the one public dashboard exists
+  admin:
+    existingSecret: grafana-admin   # created out-of-band, never committed to Git
+    userKey: admin-user
+    passwordKey: admin-password
+  testFramework:
+    enabled: false
+  persistence:
+    enabled: false                  # dashboards and data sources are provisioned from Git
+  resources:
+    requests: {cpu: 20m, memory: 96Mi}
+    limits: {cpu: 300m, memory: 256Mi}
+  sidecar:
+    resources:
+      requests: {cpu: 5m, memory: 32Mi}
+      limits: {cpu: 100m, memory: 96Mi}
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: monitoring
+      provider:
+        allowUiUpdates: false
+  grafana.ini:
+    server:
+      root_url: https://grafana-showcase.dailybudget.dpdns.org
+    # --- Public, read-only access -------------------------------------
+    auth:
+      disable_login_form: true      # nobody can log in through the website
+      disable_signout_menu: true
+    auth.basic:
+      enabled: false                # no username/password API access either
+    auth.anonymous:
+      enabled: true
+      org_name: Main Org.
+      org_role: Viewer              # view only: cannot edit, save, or manage anything
+      hide_version: true
+    users:
+      allow_sign_up: false
+      allow_org_create: false
+    explore:
+      enabled: false                # visitors see the dashboard, not a free query console
+    snapshots:
+      enabled: false
+    public_dashboards:
+      enabled: false
+    dashboards:
+      default_home_dashboard_path: /tmp/dashboards/showcase.json
+    security:
+      disable_gravatar: true
+      cookie_secure: true
+      allow_embedding: false
+      content_security_policy: true
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+      check_for_plugin_updates: false
+    news:
+      news_feed_enabled: false
+    help:
+      enabled: false
+    profile:
+      enabled: false

@@ -1,0 +1,14 @@
+# /etc/cloudflared-showcase/config.yml  (separate tunnel "showcase")
+# Outbound-only connection to Cloudflare: the VM opens no inbound ports.
+tunnel: showcase
+credentials-file: /etc/cloudflared-showcase/showcase.json
+no-autoupdate: true
+ingress:
+  - hostname: showcase.dailybudget.dpdns.org
+    service: http://10.43.200.10:80        # statuspage Service (ClusterIP)
+  - hostname: grafana-showcase.dailybudget.dpdns.org
+    path: ^/(login|logout|signup|admin|api/admin|api/users|api/org|api/orgs|api/serviceaccounts|api/auth|api/snapshots)(/.*)?$
+    service: http_status:404               # belt and braces: admin/user areas never reachable publicly
+  - hostname: grafana-showcase.dailybudget.dpdns.org
+    service: http://10.43.200.20:80        # grafana-public Service (ClusterIP)
+  - service: http_status:404

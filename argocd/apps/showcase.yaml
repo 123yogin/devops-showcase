@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: showcase
+  namespace: argocd
+spec:
+  project: apps
+  source:
+    repoURL: https://github.com/123yogin/devops-showcase.git
+    targetRevision: main
+    path: deploy/overlays/vm
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: showcase
+  syncPolicy:
+    automated:
+      prune: true     # remove what was deleted from Git
+      selfHeal: true  # undo manual changes made with kubectl
+    syncOptions: [CreateNamespace=false]
+    retry:
+      limit: 5
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}
