@@ -93,6 +93,7 @@ grafana:
       # Write the Prometheus data source before Grafana starts. (Live reload
       # needs the admin API, which is switched off for the public instance.)
       initDatasources: true
+      watchMethod: LIST             # one-shot: list, write the file, exit
       skipReload: true
   grafana.ini:
     server:
