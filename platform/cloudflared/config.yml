@@ -1,6 +1,6 @@
 # /etc/cloudflared-showcase/config.yml  (separate tunnel "showcase")
 # Outbound-only connection to Cloudflare: the VM opens no inbound ports.
-tunnel: showcase
+tunnel: 09d28265-9c7b-4255-979b-fd48eee8f735   # tunnel "showcase" (the ID is not a secret)
 credentials-file: /etc/cloudflared-showcase/showcase.json
 no-autoupdate: true
 ingress:
