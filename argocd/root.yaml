@@ -1,11 +1,31 @@
 # App of apps: the only thing applied by hand. Everything else is in Git.
+# Its project may only create Argo CD Applications/AppProjects in the argocd namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: bootstrap
+  namespace: argocd
+spec:
+  description: The root app-of-apps
+  sourceRepos:
+    - https://github.com/123yogin/devops-showcase.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
+    - group: argoproj.io
+      kind: AppProject
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: root
   namespace: argocd
 spec:
-  project: default
+  project: bootstrap
   source:
     repoURL: https://github.com/123yogin/devops-showcase.git
     targetRevision: main
