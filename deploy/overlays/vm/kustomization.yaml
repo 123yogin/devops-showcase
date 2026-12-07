@@ -16,5 +16,5 @@ patches:
 images:
   # CI rewrites this tag on every merge to main (GitOps: Git is the source of truth).
   - name: ghcr.io/123yogin/devops-showcase
-    newTag: 1.0.11
-    digest: sha256:1b6a13f4b084fb5072869e162cd07bb0f8e4d87ee15618f74af7a4ee75f4862e
+    newTag: 1.0.12
+    digest: sha256:8f33e9b1d11e851590e42730152c3d0bcee037a34bca135938e2de875038f537
