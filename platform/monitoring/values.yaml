@@ -86,8 +86,14 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
       searchNamespace: monitoring
+      skipReload: true              # Grafana re-reads the dashboard folder on its own
       provider:
         allowUiUpdates: false
+    datasources:
+      # Write the Prometheus data source before Grafana starts. (Live reload
+      # needs the admin API, which is switched off for the public instance.)
+      initDatasources: true
+      skipReload: true
   grafana.ini:
     server:
       root_url: https://grafana-showcase.dailybudget.dpdns.org
