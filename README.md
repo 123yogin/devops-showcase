@@ -115,6 +115,11 @@ Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 | Build | every PR and push | multi-arch build with Buildx (Go cross-compiles natively, no slow emulation), SBOM and max-level provenance, layer cache. On `main`: push to GHCR and sign with cosign |
 | Update GitOps manifest | push to `main` | writes the new tag and digest into `deploy/overlays/vm/kustomization.yaml` and commits it |
 
+The gate is real: one early push carried a broken Kubernetes file. The
+manifest check failed in seconds, nothing was built or deployed, and the
+running version kept serving until the fix landed (see the failed run in the
+Actions history).
+
 ## Security choices
 
 - **No long-lived secrets in CI.** The only credential is the per-run

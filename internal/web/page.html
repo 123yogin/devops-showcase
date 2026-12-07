@@ -38,7 +38,7 @@ a{color:var(--accent)}
 <body>
 <main>
 <h1>Service status</h1>
-<p class="sub">Live checks of a few public sites, every {{.IntervalSeconds}} seconds, from a Kubernetes cluster deployed by GitOps.</p>
+<p class="sub">Live checks of a few public sites, every {{.IntervalSeconds}} seconds, from a Kubernetes cluster. Every change ships through CI and Argo CD (GitOps).</p>
 {{if .AllUp}}<div class="banner ok"><span class="dot"></span>All systems operational</div>{{else}}<div class="banner bad"><span class="dot"></span>Some checks are failing</div>{{end}}
 <div class="card">
 {{range .Targets}}
