@@ -589,7 +589,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (version, commit) (max_over_time((showcase_start_time_seconds * on (pod) group_left (version, commit) showcase_build_info)[30d:5m])) * 1000",
+          "expr": "max by (version, commit) (max_over_time((showcase_start_time_seconds * on (pod) group_left (version, commit) showcase_build_info)[30d:1m])) * 1000",
           "instant": true,
           "format": "table"
         }

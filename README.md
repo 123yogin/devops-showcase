@@ -29,6 +29,11 @@ JSON API (`/api/status`, `/version`).
 The app is deliberately small. The point of the repo is everything around it:
 the pipeline, the cluster, the security defaults, the monitoring and the limits.
 
+![The live status page](docs/screenshots/app.png)
+
+The public Grafana dashboard: site uptime and response times, requests,
+pod CPU and memory, Argo CD sync status, and the history of every deploy.
+
 ![Live Grafana dashboard](docs/screenshots/grafana.png)
 
 ## Architecture
@@ -133,7 +138,10 @@ Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
   blocked at the tunnel. The admin password is random and kept off Git.
 - **Secrets encrypted at rest** in the cluster datastore; kubeconfig readable
   only by its owner (0600).
-- **Security headers** on the app (CSP, no framing, nosniff).
+- **Security headers** on the app (strict CSP, no framing, nosniff).
+- **Supply chain:** each image ships with an SBOM and build provenance, and
+  its signature can be checked by anyone:
+  `cosign verify ghcr.io/123yogin/devops-showcase:<version> --certificate-identity-regexp 'https://github.com/123yogin/devops-showcase/.*' --certificate-oidc-issuer https://token.actions.githubusercontent.com`
 
 ## Resource limits (sharing a server safely)
 
