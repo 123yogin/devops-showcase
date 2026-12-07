@@ -115,7 +115,7 @@ Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 | Build | every PR and push | multi-arch build with Buildx (Go cross-compiles natively, no slow emulation), SBOM and max-level provenance, layer cache. On `main`: push to GHCR and sign with cosign |
 | Update GitOps manifest | push to `main` | writes the new tag and digest into `deploy/overlays/vm/kustomization.yaml` and commits it |
 
-The gate is real: one early push carried a broken Kubernetes file. The
+The gate is real: one push (run #8) carried a broken Kubernetes file. The
 manifest check failed in seconds, nothing was built or deployed, and the
 running version kept serving until the fix landed (see the failed run in the
 Actions history).
@@ -139,8 +139,9 @@ Actions history).
   only touch its own namespace).
 - **Argo CD runs in "core" mode:** no web UI or API exposed, nothing to log in to.
 - **Grafana is public but read-only:** anonymous Viewer role, login form off,
-  basic auth off, Explore off, snapshots off. Admin and user pages are also
-  blocked at the tunnel. The admin password is random and kept off Git.
+  basic auth off, Explore off, snapshots off, alerting UI off. Login, admin,
+  editor and user-management URLs and APIs are also blocked at the tunnel, as
+  is Grafana's own internal /metrics. The admin password is random and kept off Git.
 - **Secrets encrypted at rest** in the cluster datastore; kubeconfig readable
   only by its owner (0600).
 - **Security headers** on the app (strict CSP, no framing, nosniff).
@@ -165,6 +166,9 @@ Argo CD UI/Dex/ApplicationSets, no default Grafana dashboards. Prometheus keeps
 7 days or 1.5 GB of data, whichever comes first.
 
 ![Argo CD: the app synced from Git](docs/screenshots/argocd.png)
+
+*Argo CD UI opened privately on the server with `argocd admin dashboard`
+(it is not published to the internet).*
 
 ## Repository layout
 
